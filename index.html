@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLA & CO. | Everyday Non-Tarnish Jewelry & Watches</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDF8F2',
+            sand: '#F5ECE1',
+            terracotta: '#C85A32',
+            terracottaDark: '#A84723',
+            honey: '#E5A93C',
+            espresso: '#241914',
+            cocoa: '#5C483E',
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #FDF8F2; color: #241914; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // LIVE SUPABASE CREDENTIALS
+    const SUPABASE_URL = "https://tqwaxlkbxchyahiuezmi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_g2jPCryTJjRKdgftmWEWWQ_NChy2rbg";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const STARTER_PRODUCTS = [
+      {
+        name: "Ada 18k Chunky Gold Hoops",
+        category: "Earrings",
+        price: 18500,
+        old_price: 24000,
+        in_stock: true,
+        fast_selling: true,
+        finishes: ["18k Gold", "Silver"],
+        description: "Waterproof, hypoallergenic 18k PVD gold-plated statement hoops built for daily wear without fading.",
+        image_url: "https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Zenith Sunburst Mesh Watch",
+        category: "Watches",
+        price: 42000,
+        old_price: 50000,
+        in_stock: true,
+        fast_selling: true,
+        finishes: ["18k Gold", "Rose Gold", "Silver"],
+        description: "Slim champagne dial with Japanese quartz movement and adjustable stainless steel mesh strap.",
+        image_url: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Lira Layered Coin Necklace",
+        category: "Necklaces",
+        price: 21000,
+        old_price: null,
+        in_stock: true,
+        fast_selling: true,
+        finishes: ["18k Gold", "Silver"],
+        description: "Pre-layered herringbone and medallion duo that resists sweat, perfume, and humidity.",
+        image_url: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Kaya Pavé Stacking Ring Set",
+        category: "Rings",
+        price: 15500,
+        old_price: 19000,
+        in_stock: true,
+        fast_selling: false,
+        finishes: ["18k Gold", "Rose Gold"],
+        description: "Trio of cubic zirconia accent bands designed to stack effortlessly or wear solo.",
+        image_url: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Zuri Clover Tennis Bracelet",
+        category: "Bracelets",
+        price: 23000,
+        old_price: null,
+        in_stock: false,
+        fast_selling: false,
+        finishes: ["18k Gold", "Silver"],
+        description: "Delicate mother-of-pearl clover links with secure lobster clasp and extension chain.",
+        image_url: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Aurelia Chronograph Classic",
+        category: "Watches",
+        price: 55000,
+        old_price: 65000,
+        in_stock: true,
+        fast_selling: true,
+        finishes: ["18k Gold", "Silver"],
+        description: "Bold link bracelet timepiece with scratch-resistant mineral glass and 3ATM water resistance.",
+        image_url: "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    const STARTER_REVIEWS = [
+      {
+        customer_name: "Zainab M.",
+        city: "Abuja (Wuse II)",
+        item_bought: "Zenith Sunburst Mesh Watch",
+        rating: 5,
+        comment: "Arrived same day in Abuja! The packaging felt like a luxury boutique and the gold tone is super rich.",
+        approved: true
+      },
+      {
+        customer_name: "Chidinma O.",
+        city: "Lagos (Lekki)",
+        item_bought: "Ada 18k Chunky Gold Hoops",
+        rating: 5,
+        comment: "Wore these in Lagos heat and rain all week—zero tarnish and super lightweight on my ears.",
+        approved: true
+      },
+      {
+        customer_name: "Tobi A.",
+        city: "Port Harcourt",
+        item_bought: "Lira Layered Coin Necklace",
+        rating: 5,
+        comment: "Bought this for my girlfriend's birthday. She hasn't taken it off since!",
+        approved: true
+      }
+    ];
+
+    const DELIVERY_ZONES = [
+      { label: "Abuja Same-Day Dispatch", fee: 2500 },
+      { label: "Lagos Express Delivery", fee: 3500 },
+      { label: "Other Nigerian States (DHL/GIG)", fee: 4500 },
+      { label: "Store Pickup (Abuja)", fee: 0 },
+    ];
+
+    function formatNaira(amount) {
+      return "₦" + Number(amount || 0).toLocaleString("en-NG");
+    }
+
+    function App() {
+      const [products, setProducts] = useState([]);
+      const [reviews, setReviews] = useState([]);
+      const [settings, setSettings] = useState({
+        banner_text: "FREE NIGERIAN SHIPPING ON ORDERS OVER ₦50,000 | SAME-DAY DELIVERY IN ABUJA & LAGOS",
+        whatsapp_number: "2348000000000",
+        admin_pin: "1234"
+      });
+      const [loading, setLoading] = useState(true);
+
+      // UI & Navigation States
+      const [isAdminView, setIsAdminView] = useState(false);
+      const [showPinModal, setShowPinModal] = useState(false);
+      const [pinInput, setPinInput] = useState("");
+      const [pinError, setPinError] = useState(false);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [searchOpen, setSearchOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState("");
+      const [selectedCategory, setSelectedCategory] = useState("All");
+
+      // Bag & Product Quick View
+      const [bag, setBag] = useState([]);
+      const [bagOpen, setBagOpen] = useState(false);
+      const [deliveryIndex, setDeliveryIndex] = useState(0);
+      const [customerName, setCustomerName] = useState("");
+      const [customerAddress, setCustomerAddress] = useState("");
+      const [activeProduct, setActiveProduct] = useState(null);
+      const [selectedFinish, setSelectedFinish] = useState("18k Gold");
+      const [toast, setToast] = useState("");
+
+      // Review Submission Modal
+      const [reviewModalOpen, setReviewModalOpen] = useState(false);
+      const [newReview, setNewReview] = useState({ customer_name: "", city: "", item_bought: "", rating: 5, comment: "" });
+
+      // Admin Form States
+      const [adminTab, setAdminTab] = useState("products");
+      const [uploadingImg, setUploadingImg] = useState(false);
+      const [newProd, setNewProd] = useState({
+        name: "",
+        category: "Watches",
+        price: "",
+        old_price: "",
+        fast_selling: true,
+        finishes: ["18k Gold"],
+        description: "",
+        image_url: ""
+      });
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(""), 3200);
+      };
+
+      // Initial Load + Seed Starter Data if Tables Are Empty
+      useEffect(() => {
+        async function initStore() {
+          setLoading(true);
+          try {
+            // 1. Settings
+            const { data: setData } = await supabase.from("store_settings").select("*").eq("id", 1).single();
+            if (setData) setSettings(setData);
+
+            // 2. Products
+            let { data: prodData } = await supabase.from("products").select("*").order("created_at", { ascending: false });
+            if (!prodData || prodData.length === 0) {
+              const { data: seeded } = await supabase.from("products").insert(STARTER_PRODUCTS).select();
+              prodData = seeded || [];
+            }
+            setProducts(prodData);
+
+            // 3. Reviews
+            let { data: revData } = await supabase.from("reviews").select("*").order("created_at", { ascending: false });
+            if (!revData || revData.length === 0) {
+              const { data: seededRev } = await supabase.from("reviews").insert(STARTER_REVIEWS).select();
+              revData = seededRev || [];
+            }
+            setReviews(revData);
+          } catch (err) {
+            console.error("Supabase init error:", err);
+          } finally {
+            setLoading(false);
+          }
+        }
+        initStore();
+      }, []);
+
+      // Bag Helpers
+      const addToBag = (product, finish) => {
+        if (!product.in_stock) return;
+        const chosenFinish = finish || (product.finishes && product.finishes[0]) || "18k Gold";
+        const key = `${product.id}-${chosenFinish}`;
+        setBag((prev) => {
+          const existing = prev.find((i) => i.key === key);
+          if (existing) {
+            return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i));
+          }
+          return [...prev, { key, product, finish: chosenFinish, qty: 1 }];
+        });
+        showToast(`Added ${product.name} (${chosenFinish}) to bag`);
+      };
+
+      const updateQty = (key, delta) => {
+        setBag((prev) =>
+          prev
+            .map((item) => (item.key === key ? { ...item, qty: item.qty + delta } : item))
+            .filter((item) => item.qty > 0)
+        );
+      };
+
+      const subtotal = bag.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+      const deliveryFee = subtotal >= 50000 || subtotal === 0 ? 0 : DELIVERY_ZONES[deliveryIndex].fee;
+      const grandTotal = subtotal + deliveryFee;
+      const totalItems = bag.reduce((sum, item) => sum + item.qty, 0);
+
+      const handleWhatsAppCheckout = () => {
+        const lines = bag.map(
+          (i, idx) => `${idx + 1}. *${i.product.name}* (${i.finish}) x${i.qty} — ${formatNaira(i.product.price * i.qty)}`
+        );
+        const msg = [
+          `Hello *SOLA & CO.* ✨ I'd like to place an order:`,
+          ``,
+          ...lines,
+          ``,
+          `*Subtotal:* ${formatNaira(subtotal)}`,
+          `*Delivery (${DELIVERY_ZONES[deliveryIndex].label}):* ${deliveryFee === 0 ? "FREE" : formatNaira(deliveryFee)}`,
+          `*Total:* ${formatNaira(grandTotal)}`,
+          customerName ? `*Name:* ${customerName}` : null,
+          customerAddress ? `*Address:* ${customerAddress}` : null,
+          ``,
+          `Please confirm availability & payment details!`
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+        const cleanPhone = (settings.whatsapp_number || "2348000000000").replace(/\D/g, "");
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+      };
+
+      // Admin Actions (Live Supabase Sync)
+      const handlePinSubmit = (e) => {
+        e.preventDefault();
+        if (pinInput === (settings.admin_pin || "1234")) {
+          setShowPinModal(false);
+          setPinInput("");
+          setPinError(false);
+          setIsAdminView(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          setPinError(true);
+        }
+      };
+
+      const toggleProductField = async (id, field, currentVal) => {
+        const nextVal = !currentVal;
+        setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: nextVal } : p)));
+        await supabase.from("products").update({ [field]: nextVal }).eq("id", id);
+        showToast("Updated live store!");
+      };
+
+      const updateProductPrice = async (id, newPrice) => {
+        const numeric = parseInt(newPrice, 10);
+        if (isNaN(numeric) || numeric < 0) return;
+        setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, price: numeric } : p)));
+        await supabase.from("products").update({ price: numeric }).eq("id", id);
+        showToast("Price saved to cloud");
+      };
+
+      const deleteProduct = async (id) => {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+        await supabase.from("products").delete().eq("id", id);
+        showToast("Product removed");
+      };
+
+      // Upload Photo Directly From Phone Gallery to Supabase Storage
+      const handlePhotoUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        setUploadingImg(true);
+        try {
+          const ext = file.name.split(".").pop();
+          const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
+          const { error: uploadError } = await supabase.storage
+            .from("product-images")
+            .upload(fileName, file, { cacheControl: "3600", upsert: false });
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabase.storage.from("product-images").getPublicUrl(fileName);
+          setNewProd((prev) => ({ ...prev, image_url: urlData.publicUrl }));
+          showToast("Photo uploaded from gallery!");
+        } catch (err) {
+          console.error(err);
+          const reader = new FileReader();
+          reader.onload = () => setNewProd((prev) => ({ ...prev, image_url: reader.result }));
+          reader.readAsDataURL(file);
+          showToast("Photo loaded (check Storage policy if not syncing)");
+        } finally {
+          setUploadingImg(false);
+        }
+      };
+
+      const handleCreateProduct = async (e) => {
+        e.preventDefault();
+        if (!newProd.name || !newProd.price) return;
+        const payload = {
+          name: newProd.name,
+          category: newProd.category,
+          price: parseInt(newProd.price, 10),
+          old_price: newProd.old_price ? parseInt(newProd.old_price, 10) : null,
+          in_stock: true,
+          fast_selling: newProd.fast_selling,
+          finishes: newProd.finishes.length ? newProd.finishes : ["18k Gold"],
+          description: newProd.description || "18k non-tarnish everyday piece curated by SOLA & CO.",
+          image_url:
+            newProd.image_url ||
+            "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80"
+        };
+        const { data, error } = await supabase.from("products").insert([payload]).select().single();
+        if (!error && data) {
+          setProducts((prev) => [data, ...prev]);
+          setNewProd({
+            name: "",
+            category: "Watches",
+            price: "",
+            old_price: "",
+            fast_selling: true,
+            finishes: ["18k Gold"],
+            description: "",
+            image_url: ""
+          });
+          setAdminTab("products");
+          showToast("New item published live!");
+        }
+      };
+
+      const handleSaveSettings = async (e) => {
+        e.preventDefault();
+        await supabase.from("store_settings").update(settings).eq("id", 1);
+        showToast("Storefront settings saved!");
+      };
+
+      // Customer Review Submission & Moderation
+      const handleReviewSubmit = async (e) => {
+        e.preventDefault();
+        if (!newReview.customer_name || !newReview.comment) return;
+        const payload = { ...newReview, approved: false };
+        const { data } = await supabase.from("reviews").insert([payload]).select().single();
+        if (data) setReviews((prev) => [data, ...prev]);
+        setNewReview({ customer_name: "", city: "", item_bought: "", rating: 5, comment: "" });
+        setReviewModalOpen(false);
+        showToast("Thank you! Your review has been submitted.");
+      };
+
+      const toggleReviewApproval = async (id, currentApproved) => {
+        const next = !currentApproved;
+        setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, approved: next } : r)));
+        await supabase.from("reviews").update({ approved: next }).eq("id", id);
+        showToast(next ? "Review is now visible on storefront" : "Review hidden from storefront");
+      };
+
+      const deleteReview = async (id) => {
+        setReviews((prev) => prev.filter((r) => r.id !== id));
+        await supabase.from("reviews").delete().eq("id", id);
+        showToast("Review deleted");
+      };
+
+      // Filtering
+      const categories = ["All", "Fast Selling", "Watches", "Necklaces", "Earrings", "Rings", "Bracelets"];
+      const filteredProducts = products.filter((p) => {
+        const matchesSearch =
+          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.category.toLowerCase().includes(searchQuery.toLowerCase());
+        if (!matchesSearch) return false;
+        if (selectedCategory === "All") return true;
+        if (selectedCategory === "Fast Selling") return p.fast_selling;
+        return p.category === selectedCategory;
+      });
+
+      const approvedReviews = reviews.filter((r) => r.approved);
+
+      if (loading) {
+        return (
+          <div className="min-h-screen flex flex-col items-center justify-center bg-cream text-espresso">
+            <div className="w-10 h-10 border-4 border-terracotta border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p className="font-serif text-lg">Loading SOLA & CO...</p>
+          </div>
+        );
+      }
+
+      // ==========================================
+      // OWNER ADMIN DASHBOARD VIEW
+      // ==========================================
+      if (isAdminView) {
+        const inStockCount = products.filter((p) => p.in_stock).length;
+        const fastCount = products.filter((p) => p.fast_selling).length;
+        const pendingReviewsCount = reviews.filter((r) => !r.approved).length;
+
+        return (
+          <div className="min-h-screen bg-cream text-espresso pb-20">
+            {toast && (
+              <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-espresso text-cream px-5 py-3 rounded-full shadow-xl text-sm font-medium">
+                {toast}
+              </div>
+            )}
+
+            {/* Admin Top Bar */}
+            <header className="sticky top-0 z-30 bg-espresso text-cream px-4 py-3.5 shadow-md">
+              <div className="max-w-5xl mx-auto flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] uppercase tracking-widest text-honey font-semibold block">Owner Portal</span>
+                  <h1 className="font-serif text-lg font-bold">SOLA & CO. Dashboard</h1>
+                </div>
+                <button
+                  onClick={() => setIsAdminView(false)}
+                  className="bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold px-4 py-2 rounded-full transition"
+                >
+                  Exit to Storefront
+                </button>
+              </div>
+            </header>
+
+            <main className="max-w-5xl mx-auto px-4 pt-6">
+              {/* Quick Stats */}
+              <div className="grid grid-cols-3 gap-3 mb-6">
+                <div className="bg-white border border-sand rounded-2xl p-3.5 shadow-sm">
+                  <p className="text-xs text-cocoa">In Stock</p>
+                  <p className="font-serif text-2xl font-bold text-espresso mt-0.5">{inStockCount}/{products.length}</p>
+                </div>
+                <div className="bg-white border border-sand rounded-2xl p-3.5 shadow-sm">
+                  <p className="text-xs text-cocoa">Fast Selling</p>
+                  <p className="font-serif text-2xl font-bold text-terracotta mt-0.5">{fastCount}</p>
+                </div>
+                <div className="bg-white border border-sand rounded-2xl p-3.5 shadow-sm">
+                  <p className="text-xs text-cocoa">Pending Reviews</p>
+                  <p className="font-serif text-2xl font-bold text-honey mt-0.5">{pendingReviewsCount}</p>
+                </div>
+              </div>
+
+              {/* Admin Tabs */}
+              <div className="flex gap-2 overflow-x-auto no-scrollbar mb-6 pb-1">
+                {[
+                  { id: "products", label: `Inventory (${products.length})` },
+                  { id: "add", label: "+ Add New Item" },
+                  { id: "reviews", label: `Reviews (${pendingReviewsCount} Pending)` },
+                  { id: "settings", label: "Store & Promo Settings" }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setAdminTab(tab.id)}
+                    className={`px-4 py-2.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                      adminTab === tab.id
+                        ? "bg-terracotta text-white shadow-sm"
+                        : "bg-white text-espresso border border-sand hover:bg-sand/50"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* TAB 1: INVENTORY MANAGEMENT */}
+              {adminTab === "products" && (
+                <div className="space-y-3">
+                  {products.map((prod) => (
+                    <div key={prod.id} className="bg-white border border-sand rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
+                      <div className="flex items-center gap-3.5 flex-1">
+                        <img
+                          src={prod.image_url}
+                          alt={prod.name}
+                          className="w-16 h-16 rounded-xl object-cover bg-sand shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-terracotta">{prod.category}</span>
+                          <h3 className="font-semibold text-espresso truncate">{prod.name}</h3>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <span className="text-xs text-cocoa">₦</span>
+                            <input
+                              type="number"
+                              defaultValue={prod.price}
+                              onBlur={(e) => updateProductPrice(prod.id, e.target.value)}
+                              className="w-28 bg-cream border border-sand rounded-lg px-2 py-1 text-sm font-bold text-espresso focus:outline-none focus:border-terracotta"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Mobile-Friendly Switches */}
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-sand">
+                        <button
+                          onClick={() => toggleProductField(prod.id, "in_stock", prod.in_stock)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                            prod.in_stock
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {prod.in_stock ? "● In Stock" : "○ Sold Out"}
+                        </button>
+
+                        <button
+                          onClick={() => toggleProductField(prod.id, "fast_selling", prod.fast_selling)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                            prod.fast_selling
+                              ? "bg-amber-100 text-amber-900 border border-amber-300"
+                              : "bg-sand/60 text-cocoa"
+                          }`}
+                        >
+                          {prod.fast_selling ? "🔥 Fast Selling" : "Mark Fast Selling"}
+                        </button>
+
+                        <button
+                          onClick={() => deleteProduct(prod.id)}
+                          className="text-xs text-red-600 hover:underline px-2 py-1"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* TAB 2: ADD NEW PRODUCT (WITH DIRECT PHONE GALLERY UPLOAD) */}
+              {adminTab === "add" && (
+                <form onSubmit={handleCreateProduct} className="bg-white border border-sand rounded-2xl p-5 shadow-sm space-y-4 max-w-xl">
+                  <h2 className="font-serif text-xl font-bold">Add New Jewelry or Watch</h2>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa mb-1.5">Product Photo (From Phone Gallery)</label>
+                    <label className="flex flex-col items-center justify-center border-2 border-dashed border-terracotta/40 bg-cream rounded-2xl p-5 cursor-pointer hover:bg-sand/40 transition">
+                      {newProd.image_url ? (
+                        <img src={newProd.image_url} alt="Preview" className="w-28 h-28 object-cover rounded-xl mb-2 shadow" />
+                      ) : (
+                        <span className="text-2xl mb-1">📸</span>
+                      )}
+                      <span className="text-sm font-semibold text-terracotta">
+                        {uploadingImg ? "Uploading photo..." : newProd.image_url ? "Tap to change photo" : "Tap to choose photo from phone"}
+                      </span>
+                      <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                    </label>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa mb-1">Item Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Bella 18k Cuban Bracelet"
+                      value={newProd.name}
+                      onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
+                      className="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-cocoa mb-1">Category</label>
+                      <select
+                        value={newProd.category}
+                        onChange={(e) => setNewProd({ ...newProd, category: e.target.value })}
+                        className="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                      >
+                        {["Watches", "Necklaces", "Earrings", "Rings", "Bracelets"].map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-cocoa mb-1">Selling Price (₦) *</label>
+                      <input
+                        type="number"
+                        required
+                        placeholder="25000"
+                        value={newProd.price}
+                        onChange={(e) => setNewProd({ ...newProd, price: e.target.value })}
+                        className="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa mb-1.5">Available Finishes</label>
+                    <div className="flex flex-wrap gap-2">
+                      {["18k Gold", "Silver", "Rose Gold"].map((finish) => {
+                        const active = newProd.finishes.includes(finish);
+                        return (
+                          <button
+                            type="button"
+                            key={finish}
+                            onClick={() =>
+                              setNewProd((prev) => ({
+                                ...prev,
+                                finishes: active
+                                  ? prev.finishes.filter((f) => f !== finish)
+                                  : [...prev.finishes, finish]
+                              }))
+                            }
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                              active ? "bg-espresso text-cream border-espresso" : "bg-cream text-cocoa border-sand"
+                            }`}
+                          >
+                            {active ? "✓ " : ""}{finish}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa mb-1">Short Description</label>
+                    <textarea
+                      rows="2"
+                      placeholder="Waterproof, non-tarnish finish..."
+                      value={newProd.description}
+                      onChange={(e) => setNewProd({ ...newProd, description: e.target.value })}
+                      className="w-full bg-cream border border-sand rounded-xl px-3.5 py-2 text-sm"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={uploadingImg}
+                    className="w-full bg-terracotta hover:bg-terracottaDark text-white font-semibold py-3 rounded-xl shadow transition"
+                  >
+                    Publish Product Live
+                  </button>
+                </form>
+              )}
+
+              {/* TAB 3: REVIEW MODERATION */}
+              {adminTab === "reviews" && (
+                <div className="space-y-3">
+                  <p className="text-xs text-cocoa mb-2">
+                    Customer reviews stay hidden until you approve them here. Only approved reviews appear on your public store.
+                  </p>
+                  {reviews.map((rev) => (
+                    <div key={rev.id} className="bg-white border border-sand rounded-2xl p-4 shadow-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm">{rev.customer_name}</span>
+                            <span className="text-xs text-cocoa">• {rev.city}</span>
+                          </div>
+                          <p className="text-xs text-terracotta font-medium mt-0.5">Bought: {rev.item_bought}</p>
+                        </div>
+                        <span
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                            rev.approved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {rev.approved ? "Published" : "Pending Approval"}
+                        </span>
+                      </div>
+                      <p className="text-sm text-espresso mt-2.5 bg-cream p-3 rounded-xl">"{rev.comment}"</p>
+                      <div className="flex items-center gap-3 mt-3">
+                        <button
+                          onClick={() => toggleReviewApproval(rev.id, rev.approved)}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                            rev.approved
+                              ? "bg-sand text-espresso"
+                              : "bg-emerald-600 text-white"
+                          }`}
+                        >
+                          {rev.approved ? "Hide from Store" : "✓ Approve & Show Publicly"}
+                        </button>
+                        <button onClick={() => deleteReview(rev.id)} className="text-xs text-red-600 hover:underline">
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* TAB 4: STORE SETTINGS */}
+              {adminTab === "settings" && (
+                <form onSubmit={handleSaveSettings} className="bg-white border border-sand rounded-2xl p-5 shadow-sm space-y-4 max-w-xl">
+                  <h2 className="font-serif text-xl font-bold">Storefront & WhatsApp Controls</h2>
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa mb-1">Top Promo Announcement Bar</label>
+                    <input
+                      type="text"
+                      value={settings.banner_text}
+                      onChange={(e) => setSettings({ ...settings, banner_text: e.target.value })}
+                      className="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa mb-1">WhatsApp Order Number (with 234)</label>
+                    <input
+                      type="text"
+                      value={settings.whatsapp_number}
+                      onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
+                      className="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa mb-1">Owner Admin PIN</label>
+                    <input
+                      type="text"
+                      maxLength="6"
+                      value={settings.admin_pin}
+                      onChange={(e) => setSettings({ ...settings, admin_pin: e.target.value })}
+                      className="w-32 bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm font-bold"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="bg-terracotta hover:bg-terracottaDark text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow"
+                  >
+                    Save Store Settings
+                  </button>
+                </form>
+              )}
+            </main>
+          </div>
+        );
+      }
+
+      // ==========================================
+      // PUBLIC CUSTOMER STOREFRONT VIEW
+      // ==========================================
+      return (
+        <div className="min-h-screen flex flex-col bg-cream text-espresso">
+          {toast && (
+            <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-espresso text-cream px-5 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium">
+              {toast}
+            </div>
+          )}
+
+          {/* Top Announcement Bar */}
+          <div className="bg-terracotta text-white text-[11px] sm:text-xs font-semibold tracking-wide text-center py-2 px-3">
+            {settings.banner_text}
+          </div>
+
+          {/* Clean Single-Row Mobile & Desktop Header (Zero Admin Clutter) */}
+          <header className="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b border-sand">
+            <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+              {/* Left: Mobile Menu Button / Desktop Nav */}
+              <div className="flex items-center gap-6">
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="md:hidden p-2 -ml-2 text-espresso"
+                  aria-label="Open menu"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </button>
+
+                <a href="#" onClick={() => setSelectedCategory("All")} className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-espresso">
+                  SOLA & CO.
+                </a>
+
+                <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-cocoa">
+                  {["All", "Watches", "Necklaces", "Earrings", "Rings"].map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`hover:text-terracotta transition ${selectedCategory === cat ? "text-terracotta font-semibold" : ""}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+
+              {/* Right: Search + Shopping Bag */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                <button
+                  onClick={() => setSearchOpen(!searchOpen)}
+                  className="p-2 rounded-full hover:bg-sand/70 transition"
+                  aria-label="Search"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </button>
+
+                <button
+                  onClick={() => setBagOpen(true)}
+                  className="flex items-center gap-2 bg-espresso text-cream px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold hover:bg-terracotta transition"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                  </svg>
+                  <span>Bag</span>
+                  <span className="bg-honey text-espresso text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                    {totalItems}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Expandable Search Bar */}
+            {searchOpen && (
+              <div className="border-t border-sand bg-cream px-4 py-3">
+                <div className="max-w-xl mx-auto relative">
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="Search gold watches, hoops, necklaces..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full bg-white border border-sand rounded-full px-4 py-2 text-sm focus:outline-none focus:border-terracotta"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3.5 top-2 text-xs text-cocoa"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Mobile Slide-Down Navigation Drawer */}
+            {mobileMenuOpen && (
+              <div className="md:hidden border-t border-sand bg-cream px-4 py-4 space-y-2 shadow-lg">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => {
+                      setSelectedCategory(cat);
+                      setMobileMenuOpen(false);
+                      document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="block w-full text-left py-2 px-3 rounded-xl text-sm font-medium hover:bg-sand/60"
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {/* Split Editorial Sunlit Hero */}
+          <section className="max-w-6xl mx-auto px-4 pt-6 pb-10 sm:py-12">
+            <div className="bg-sand/60 border border-sand rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-2 items-center">
+              <div className="p-6 sm:p-10 lg:p-12 order-2 md:order-1">
+                <span className="inline-flex items-center gap-1.5 bg-white text-terracotta text-xs font-bold px-3 py-1 rounded-full mb-4 shadow-sm">
+                  ✨ 18K NON-TARNISH GUARANTEE
+                </span>
+                <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight text-espresso mb-4">
+                  Everyday Pieces That <span className="italic text-terracotta">Turn Heads.</span>
+                </h1>
+                <p className="text-sm sm:text-base text-cocoa leading-relaxed mb-6">
+                  Waterproof gold-plated jewelry and precision wristwatches curated for effortless daily wear—delivered same-day in Abuja & Lagos.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setSelectedCategory("Fast Selling");
+                      document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="bg-terracotta hover:bg-terracottaDark text-white font-semibold px-6 py-3.5 rounded-full text-sm shadow-md transition"
+                  >
+                    Shop Bestsellers →
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSelectedCategory("All");
+                      document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="bg-white hover:bg-sand text-espresso font-semibold px-5 py-3.5 rounded-full text-sm border border-sand transition"
+                  >
+                    Explore All
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative h-72 sm:h-96 md:h-full order-1 md:order-2">
+                <img
+                  src="https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=1000&q=80"
+                  alt="SOLA & CO. Gold Jewelry & Watches"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute top-4 right-4 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-full text-xs font-bold text-terracotta shadow">
+                  🔥 Fast Selling Today
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Trust Strip */}
+          <section className="max-w-6xl mx-auto px-4 pb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              {[
+                { icon: "💧", title: "Sweat & Water Proof", sub: "Zero green skin" },
+                { icon: "⚡", title: "Same-Day Dispatch", sub: "Abuja & Lagos" },
+                { icon: "🎁", title: "Luxury Gift Box", sub: "Included free" },
+                { icon: "💬", title: "Instant WhatsApp", sub: "Pay on confirmation" }
+              ].map((item, idx) => (
+                <div key={idx} className="bg-white border border-sand rounded-2xl p-3.5">
+                  <span className="text-xl block mb-1">{item.icon}</span>
+                  <p className="text-xs font-bold text-espresso">{item.title}</p>
+                  <p className="text-[11px] text-cocoa">{item.sub}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Category Filter Pills + Product Grid */}
+          <main id="catalog" className="max-w-6xl mx-auto px-4 pb-14 flex-1 w-full">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold">Curated Collection</h2>
+              <span className="text-xs text-cocoa">{filteredProducts.length} pieces</span>
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-4">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                    selectedCategory === cat
+                      ? "bg-espresso text-cream"
+                      : "bg-white text-cocoa border border-sand hover:border-terracotta"
+                  }`}
+                >
+                  {cat === "Fast Selling" ? "🔥 Fast Selling" : cat}
+                </button>
+              ))}
+            </div>
+
+            {/* 2-Column Mobile / 3-Column Desktop Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
+              {filteredProducts.map((product) => (
+                <div
+                  key={product.id}
+                  className="bg-white border border-sand rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition group"
+                >
+                  <div
+                    onClick={() => {
+                      setActiveProduct(product);
+                      setSelectedFinish((product.finishes && product.finishes[0]) || "18k Gold");
+                    }}
+                    className="relative aspect-square bg-sand overflow-hidden cursor-pointer"
+                  >
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ${
+                        !product.in_stock ? "opacity-60 grayscale" : ""
+                      }`}
+                    />
+                    {!product.in_stock ? (
+                      <span className="absolute top-2.5 left-2.5 bg-espresso text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                        SOLD OUT
+                      </span>
+                    ) : product.fast_selling ? (
+                      <span className="absolute top-2.5 left-2.5 bg-honey text-espresso text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                        🔥 FAST SELLING
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-terracotta">
+                        {product.category}
+                      </span>
+                      <h3
+                        onClick={() => {
+                          setActiveProduct(product);
+                          setSelectedFinish((product.finishes && product.finishes[0]) || "18k Gold");
+                        }}
+                        className="font-semibold text-sm sm:text-base text-espresso line-clamp-1 mt-0.5 cursor-pointer hover:text-terracotta"
+                      >
+                        {product.name}
+                      </h3>
+
+                      {/* Available Finish Dots */}
+                      {product.finishes && product.finishes.length > 0 && (
+                        <div className="flex items-center gap-1.5 mt-1.5">
+                          {product.finishes.map((fin) => (
+                            <span
+                              key={fin}
+                              title={fin}
+                              className={`w-3 h-3 rounded-full border border-espresso/20 ${
+                                fin.includes("Gold") && !fin.includes("Rose")
+                                  ? "bg-amber-400"
+                                  : fin.includes("Rose")
+                                  ? "bg-rose-300"
+                                  : "bg-slate-300"
+                              }`}
+                            />
+                          ))}
+                          <span className="text-[10px] text-cocoa">{product.finishes.join(" / ")}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-3 pt-2.5 border-t border-sand/70 flex items-center justify-between gap-2">
+                      <div>
+                        <span className="font-bold text-sm sm:text-base text-espresso block">
+                          {formatNaira(product.price)}
+                        </span>
+                        {product.old_price && (
+                          <span className="text-[11px] text-cocoa line-through">
+                            {formatNaira(product.old_price)}
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        disabled={!product.in_stock}
+                        onClick={() => addToBag(product)}
+                        className={`px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                          product.in_stock
+                            ? "bg-terracotta hover:bg-terracottaDark text-white"
+                            : "bg-sand text-cocoa cursor-not-allowed"
+                        }`}
+                      >
+                        {product.in_stock ? "+ Add" : "Out"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Verified Customer Reviews Section */}
+            <section className="mt-16 bg-sand/50 border border-sand rounded-3xl p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-terracotta">Client Love</span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-0.5">Verified Buyer Feedback</h2>
+                </div>
+                <button
+                  onClick={() => setReviewModalOpen(true)}
+                  className="self-start sm:self-auto bg-espresso hover:bg-terracotta text-cream text-xs font-semibold px-4 py-2.5 rounded-full transition"
+                >
+                  ✍️ Write a Review
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {approvedReviews.map((rev) => (
+                  <div key={rev.id} className="bg-white border border-sand rounded-2xl p-5 shadow-sm">
+                    <div className="text-honey text-sm mb-2">{"★".repeat(rev.rating || 5)}</div>
+                    <p className="text-sm text-espresso leading-relaxed mb-4">"{rev.comment}"</p>
+                    <div className="border-t border-sand pt-3">
+                      <p className="text-xs font-bold text-espresso">{rev.customer_name} • {rev.city}</p>
+                      <p className="text-[11px] text-terracotta">Verified Purchase: {rev.item_bought}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </main>
+
+          {/* Footer with Discreet Owner Lock */}
+          <footer className="bg-espresso text-cream/80 py-10 px-4 mt-auto">
+            <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+              <div>
+                <span className="font-serif text-lg font-bold text-white block">SOLA & CO.</span>
+                <p className="mt-1 text-cream/60">Abuja & Lagos • Nationwide Express Delivery</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span>© {new Date().getFullYear()} SOLA & CO.</span>
+                <button
+                  onClick={() => setShowPinModal(true)}
+                  className="text-cream/40 hover:text-cream transition flex items-center gap-1"
+                  title="Owner Portal"
+                >
+                  <span>🔒</span>
+                  <span>Owner</span>
+                </button>
+              </div>
+            </div>
+          </footer>
+
+          {/* Product Quick-View Modal (Finish Picker) */}
+          {activeProduct && (
+            <div className="fixed inset-0 z-50 bg-espresso/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+              <div className="bg-cream w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+                <div className="relative h-64 sm:h-72 bg-sand">
+                  <img src={activeProduct.image_url} alt={activeProduct.name} className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setActiveProduct(null)}
+                    className="absolute top-4 right-4 bg-white/90 w-9 h-9 rounded-full font-bold text-espresso shadow"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="p-6">
+                  <span className="text-xs font-bold uppercase text-terracotta">{activeProduct.category}</span>
+                  <h3 className="font-serif text-2xl font-bold mt-0.5">{activeProduct.name}</h3>
+                  <p className="font-bold text-xl text-espresso mt-1">{formatNaira(activeProduct.price)}</p>
+                  <p className="text-sm text-cocoa mt-2 leading-relaxed">{activeProduct.description}</p>
+
+                  {activeProduct.finishes && activeProduct.finishes.length > 0 && (
+                    <div className="mt-4">
+                      <label className="block text-xs font-bold text-espresso mb-2">Select Finish:</label>
+                      <div className="flex flex-wrap gap-2">
+                        {activeProduct.finishes.map((fin) => (
+                          <button
+                            key={fin}
+                            onClick={() => setSelectedFinish(fin)}
+                            className={`px-4 py-2 rounded-full text-xs font-semibold border transition ${
+                              selectedFinish === fin
+                                ? "bg-espresso text-cream border-espresso"
+                                : "bg-white text-espresso border-sand"
+                            }`}
+                          >
+                            {fin}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    disabled={!activeProduct.in_stock}
+                    onClick={() => {
+                      addToBag(activeProduct, selectedFinish);
+                      setActiveProduct(null);
+                    }}
+                    className={`w-full mt-6 py-3.5 rounded-full font-semibold text-sm shadow transition ${
+                      activeProduct.in_stock
+                        ? "bg-terracotta hover:bg-terracottaDark text-white"
+                        : "bg-sand text-cocoa cursor-not-allowed"
+                    }`}
+                  >
+                    {activeProduct.in_stock ? `Add to Bag — ${formatNaira(activeProduct.price)}` : "Currently Sold Out"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Slide-Out WhatsApp Checkout Bag */}
+          {bagOpen && (
+            <div className="fixed inset-0 z-50 bg-espresso/60 backdrop-blur-xs flex justify-end">
+              <div className="bg-cream w-full max-w-md h-full flex flex-col shadow-2xl">
+                <div className="p-5 border-b border-sand flex items-center justify-between">
+                  <h3 className="font-serif text-xl font-bold">Your Shopping Bag ({totalItems})</h3>
+                  <button onClick={() => setBagOpen(false)} className="w-8 h-8 rounded-full bg-sand font-bold">✕</button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  {bag.length === 0 ? (
+                    <div className="text-center py-16">
+                      <p className="font-serif text-lg text-cocoa">Your bag is empty</p>
+                      <button
+                        onClick={() => setBagOpen(false)}
+                        className="mt-4 bg-terracotta text-white text-xs font-semibold px-5 py-2.5 rounded-full"
+                      >
+                        Browse Jewelry & Watches
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {bag.map((item) => (
+                        <div key={item.key} className="bg-white border border-sand rounded-2xl p-3 flex items-center gap-3">
+                          <img src={item.product.image_url} alt={item.product.name} className="w-16 h-16 rounded-xl object-cover" />
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-semibold text-sm truncate">{item.product.name}</h4>
+                            <p className="text-xs text-cocoa">Finish: {item.finish}</p>
+                            <p className="font-bold text-sm text-terracotta mt-0.5">{formatNaira(item.product.price * item.qty)}</p>
+                          </div>
+                          <div className="flex items-center gap-2 bg-cream rounded-full px-2 py-1 border border-sand">
+                            <button onClick={() => updateQty(item.key, -1)} className="w-6 h-6 font-bold text-sm">-</button>
+                            <span className="text-xs font-bold">{item.qty}</span>
+                            <button onClick={() => updateQty(item.key, 1)} className="w-6 h-6 font-bold text-sm">+</button>
+                          </div>
+                        </div>
+                      ))}
+
+                      <div className="bg-white border border-sand rounded-2xl p-4 space-y-3">
+                        <label className="block text-xs font-bold text-espresso">Delivery Location</label>
+                        <select
+                          value={deliveryIndex}
+                          onChange={(e) => setDeliveryIndex(Number(e.target.value))}
+                          className="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-xs font-medium"
+                        >
+                          {DELIVERY_ZONES.map((z, idx) => (
+                            <option key={z.label} value={idx}>
+                              {z.label} ({z.fee === 0 ? "Free" : formatNaira(z.fee)})
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          placeholder="Your Name (optional)"
+                          value={customerName}
+                          onChange={(e) => setCustomerName(e.target.value)}
+                          className="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Delivery Address / Area (optional)"
+                          value={customerAddress}
+                          onChange={(e) => setCustomerAddress(e.target.value)}
+                          className="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-xs"
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {bag.length > 0 && (
+                  <div className="p-5 bg-white border-t border-sand space-y-3">
+                    <div className="flex justify-between text-xs text-cocoa">
+                      <span>Subtotal</span>
+                      <span>{formatNaira(subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-xs text-cocoa">
+                      <span>Delivery</span>
+                      <span>{deliveryFee === 0 ? "FREE" : formatNaira(deliveryFee)}</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-base text-espresso pt-2 border-t border-sand">
+                      <span>Total</span>
+                      <span>{formatNaira(grandTotal)}</span>
+                    </div>
+                    <button
+                      onClick={handleWhatsAppCheckout}
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-full text-sm shadow-lg transition flex items-center justify-center gap-2"
+                    >
+                      <span>Send Order on WhatsApp</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Customer Write-a-Review Modal */}
+          {reviewModalOpen && (
+            <div className="fixed inset-0 z-50 bg-espresso/60 flex items-center justify-center p-4">
+              <form onSubmit={handleReviewSubmit} className="bg-cream w-full max-w-md rounded-3xl p-6 space-y-3.5 shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-serif text-xl font-bold">Share Your Experience</h3>
+                  <button type="button" onClick={() => setReviewModalOpen(false)} className="font-bold">✕</button>
+                </div>
+                <input
+                  type="text"
+                  required
+                  placeholder="Your Name (e.g. Amaka K.)"
+                  value={newReview.customer_name}
+                  onChange={(e) => setNewReview({ ...newReview, customer_name: e.target.value })}
+                  className="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    placeholder="City (e.g. Abuja)"
+                    value={newReview.city}
+                    onChange={(e) => setNewReview({ ...newReview, city: e.target.value })}
+                    className="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                  />
+                  <select
+                    value={newReview.rating}
+                    onChange={(e) => setNewReview({ ...newReview, rating: Number(e.target.value) })}
+                    className="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                  >
+                    {[5, 4, 3].map((r) => (
+                      <option key={r} value={r}>{r} Stars ★</option>
+                    ))}
+                  </select>
+                </div>
+                <input
+                  type="text"
+                  required
+                  placeholder="Item Purchased"
+                  value={newReview.item_bought}
+                  onChange={(e) => setNewReview({ ...newReview, item_bought: e.target.value })}
+                  className="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                />
+                <textarea
+                  rows="3"
+                  required
+                  placeholder="How was the packaging, delivery & quality?"
+                  value={newReview.comment}
+                  onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                  className="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="w-full bg-terracotta text-white font-semibold py-3 rounded-full text-sm"
+                >
+                  Submit Review
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* Discreet Owner PIN Login Modal */}
+          {showPinModal && (
+            <div className="fixed inset-0 z-50 bg-espresso/70 flex items-center justify-center p-4">
+              <form onSubmit={handlePinSubmit} className="bg-cream w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl">
+                <span className="text-2xl block mb-2">🔒</span>
+                <h3 className="font-serif text-xl font-bold">Owner Access</h3>
+                <p className="text-xs text-cocoa mt-1 mb-4">Enter store PIN (Default: 1234)</p>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength="6"
+                  autoFocus
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value)}
+                  placeholder="••••"
+                  className="w-full text-center tracking-widest text-xl font-bold bg-white border border-sand rounded-xl py-2.5 mb-2"
+                />
+                {pinError && <p className="text-xs text-red-600 mb-2">Incorrect PIN. Try again.</p>}
+                <div className="flex gap-2 mt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPinModal(false);
+                      setPinError(false);
+                    }}
+                    className="flex-1 py-2.5 rounded-full text-xs font-semibold bg-sand text-espresso"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 py-2.5 rounded-full text-xs font-semibold bg-terracotta text-white"
+                  >
+                    Unlock
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
